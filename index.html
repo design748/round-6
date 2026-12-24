@@ -31,6 +31,8 @@ nav .now,nav .done{background:var(--text)}
 nav b{margin-right:8px}
 .tools{margin-left:auto;display:flex;gap:14px}.confirm{display:flex;align-items:center;gap:14px;font-weight:700}
 .tool{height:60px;padding:0 24px;font-weight:700;font-size:24px;border:3px solid var(--text);border-radius:var(--radius-sm)}
+.tool.icon{width:64px;height:64px;padding:0;display:grid;place-items:center}
+.icon svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.icon .solid{fill:currentColor}
 .tool:hover{background:var(--grey);color:var(--black)}
 
 /* ---- shared pieces ---- */
@@ -166,8 +168,9 @@ window.GAME_CONTENT = {
   ],
 
   ui: {
+    /* Step names are read aloud by screen readers; they are not shown. */
     steps: ["Best day", "Difference", "Missing images", "Photo review"],
-    of: "of", soundOn: "Sound on", soundOff: "Sound off", restart: "Restart", restartAsk: "Start again?", yes: "Yes", no: "No",
+    of: "of", soundOn: "Sound on", soundOff: "Sound off", restart: "Restart", restartAsk: "Restart the game?", yes: "Yes", no: "No",
     check: "Check", erase: "Erase"
   },
 
@@ -811,10 +814,10 @@ window.gameSound = (() => {
     )), s.scene === 3 && /* @__PURE__ */ React.createElement(Review, { seen: s.seen, look: (id) => up((p) => ({ seen: p.seen.includes(id) ? p.seen : p.seen.concat(id) })), go: go(4) }), s.scene === 4 && /* @__PURE__ */ React.createElement(Finish, { again: restart })), /* @__PURE__ */ React.createElement("nav", null, /* @__PURE__ */ React.createElement("ol", null, T.ui.steps.map((n, i) => {
       const st = i < s.scene ? "done" : i === s.scene ? "now" : "locked";
       return /* @__PURE__ */ React.createElement("li", { key: n, className: st, "aria-label": n, "aria-current": st === "now" ? "step" : void 0 });
-    })), /* @__PURE__ */ React.createElement("p", null, s.scene < T.ui.steps.length ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("b", null, T.ui.steps[s.scene]), " ", s.scene + 1, " ", T.ui.of, " ", T.ui.steps.length) : /* @__PURE__ */ React.createElement("b", null, T.finish.step)), /* @__PURE__ */ React.createElement("div", { className: "tools" }, asking ? /* @__PURE__ */ React.createElement("span", { className: "confirm" }, T.ui.restartAsk, /* @__PURE__ */ React.createElement("button", { className: "tool", autoFocus: true, onClick: restart }, T.ui.yes), /* @__PURE__ */ React.createElement("button", { className: "tool", onClick: () => setAsking(false) }, T.ui.no)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "tool", "aria-pressed": sound, onClick: () => {
+    })), /* @__PURE__ */ React.createElement("p", null, s.scene < T.ui.steps.length ? /* @__PURE__ */ React.createElement("b", null, s.scene + 1, " ", T.ui.of, " ", T.ui.steps.length) : /* @__PURE__ */ React.createElement("b", null, T.finish.step)), /* @__PURE__ */ React.createElement("div", { className: "tools" }, asking ? /* @__PURE__ */ React.createElement("span", { className: "confirm" }, T.ui.restartAsk, /* @__PURE__ */ React.createElement("button", { className: "tool", autoFocus: true, onClick: restart }, T.ui.yes), /* @__PURE__ */ React.createElement("button", { className: "tool", onClick: () => setAsking(false) }, T.ui.no)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "tool icon", "aria-label": sound ? T.ui.soundOn : T.ui.soundOff, title: sound ? T.ui.soundOn : T.ui.soundOff, onClick: () => {
       snd.set(!sound);
       setSound(!sound);
-    } }, sound ? T.ui.soundOn : T.ui.soundOff), /* @__PURE__ */ React.createElement("button", { className: "tool", onClick: () => setAsking(true) }, T.ui.restart)))));
+    } }, /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { className: "solid", d: "M3.5 9.5v5H7l5 4v-13l-5 4z" }), sound ? /* @__PURE__ */ React.createElement("path", { d: "M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4" }) : /* @__PURE__ */ React.createElement("path", { d: "M16 9.5l5 5M21 9.5l-5 5" }))), /* @__PURE__ */ React.createElement("button", { className: "tool icon", "aria-label": T.ui.restart, title: T.ui.restart, onClick: () => setAsking(true) }, /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M5.2 8.5A8 8 0 1 1 4 13M4.6 3.8v5h5" })))))));
   }
   function App() {
     const jump = Math.min(4, Math.max(0, (+(/^#scene-(\d)$/.exec(location.hash) || [0, 1])[1] || 1) - 1));
