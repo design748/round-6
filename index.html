@@ -26,13 +26,14 @@ ul,ol{list-style:none}i,u{font-style:normal;text-decoration:none}
 
 /* ---- progress and tools ---- */
 nav{position:absolute;left:24px;right:24px;top:24px;height:92px;padding:0 16px 0 14px;background:var(--mint);border-radius:var(--radius-lg);display:flex;align-items:center;gap:24px;z-index:40;font-size:27px}
+nav.first{padding-left:40px}
 nav ol{display:flex;gap:10px}nav li{width:52px;height:14px;border-radius:7px;border:3px solid var(--text)}
 nav .now,nav .done{background:var(--text)}
 nav b{margin-right:8px}
 .tools{margin-left:auto;display:flex;gap:14px}.confirm{display:flex;align-items:center;gap:14px;font-weight:700}
 .tool{height:60px;padding:0 24px;font-weight:700;font-size:24px;border:3px solid var(--text);border-radius:var(--radius-sm)}
 .tool.icon{width:64px;height:64px;padding:0;display:grid;place-items:center}
-.back:disabled{opacity:.25}
+.back,.forward{animation:fade .3s}
 .icon svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.icon .solid{fill:currentColor}
 .tool:hover:enabled{background:var(--grey);color:var(--black)}
 
@@ -171,7 +172,7 @@ window.GAME_CONTENT = {
   ui: {
     /* Step names are read aloud by screen readers; they are not shown. */
     steps: ["Best day", "Difference", "Missing images", "Photo review"],
-    back: "Go back", of: "of", soundOn: "Sound on", soundOff: "Sound off", restart: "Restart", restartAsk: "Restart the game?", yes: "Yes", no: "No",
+    back: "Go back", forward: "Go forward", of: "of", soundOn: "Sound on", soundOff: "Sound off", restart: "Restart", restartAsk: "Restart the game?", yes: "Yes", no: "No",
     check: "Check", erase: "Erase"
   },
 
@@ -792,12 +793,13 @@ window.gameSound = (() => {
     const up = (o) => set((p) => ({ ...p, ...typeof o === "function" ? o(p) : o }));
     const go = (n) => () => {
       snd.paper();
-      up({ scene: n });
+      up((p) => ({ scene: n, day: null, reached: Math.max(p.reached, n) }));
     };
     const back = () => {
       snd.paper();
       up((p) => p.day ? { day: null } : { scene: Math.max(0, p.scene - 1) });
     };
+    const canGo = s.scene < s.reached || [s.best, s.diff, s.worst][s.scene] === true;
     const [asking, setAsking] = useState(false), [sound, setSound] = useState(true);
     const chart = s.scene <= 2, pair = T.difference.compare;
     const focus = s.scene === 1 ? (id, k) => k === "usable" && pair.includes(id) : s.day ? (id) => id === s.day : null;
@@ -816,10 +818,10 @@ window.gameSound = (() => {
         finish: () => up({ worst: true }),
         go: go(3)
       }
-    )), s.scene === 3 && /* @__PURE__ */ React.createElement(Review, { seen: s.seen, look: (id) => up((p) => ({ seen: p.seen.includes(id) ? p.seen : p.seen.concat(id) })), go: go(4) }), s.scene === 4 && /* @__PURE__ */ React.createElement(Finish, { again: restart })), /* @__PURE__ */ React.createElement("nav", null, /* @__PURE__ */ React.createElement("button", { className: "tool icon back", "aria-label": T.ui.back, title: T.ui.back, disabled: !s.scene, onClick: back }, /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M20 12H4.5M11 5l-7 7 7 7" }))), /* @__PURE__ */ React.createElement("ol", null, T.ui.steps.map((n, i) => {
+    )), s.scene === 3 && /* @__PURE__ */ React.createElement(Review, { seen: s.seen, look: (id) => up((p) => ({ seen: p.seen.includes(id) ? p.seen : p.seen.concat(id) })), go: go(4) }), s.scene === 4 && /* @__PURE__ */ React.createElement(Finish, { again: restart })), /* @__PURE__ */ React.createElement("nav", { className: s.scene ? "" : "first" }, s.scene > 0 && /* @__PURE__ */ React.createElement("button", { className: "tool icon back", "aria-label": T.ui.back, title: T.ui.back, onClick: back }, /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M20 12H4.5M11 5l-7 7 7 7" }))), /* @__PURE__ */ React.createElement("ol", null, T.ui.steps.map((n, i) => {
       const st = i < s.scene ? "done" : i === s.scene ? "now" : "locked";
       return /* @__PURE__ */ React.createElement("li", { key: n, className: st, "aria-label": n, "aria-current": st === "now" ? "step" : void 0 });
-    })), /* @__PURE__ */ React.createElement("p", null, s.scene < T.ui.steps.length ? /* @__PURE__ */ React.createElement("b", null, s.scene + 1, " ", T.ui.of, " ", T.ui.steps.length) : /* @__PURE__ */ React.createElement("b", null, T.finish.step)), /* @__PURE__ */ React.createElement("div", { className: "tools" }, asking ? /* @__PURE__ */ React.createElement("span", { className: "confirm" }, T.ui.restartAsk, /* @__PURE__ */ React.createElement("button", { className: "tool", autoFocus: true, onClick: restart }, T.ui.yes), /* @__PURE__ */ React.createElement("button", { className: "tool", onClick: () => setAsking(false) }, T.ui.no)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "tool icon", "aria-label": sound ? T.ui.soundOn : T.ui.soundOff, title: sound ? T.ui.soundOn : T.ui.soundOff, onClick: () => {
+    })), /* @__PURE__ */ React.createElement("p", null, s.scene < T.ui.steps.length ? /* @__PURE__ */ React.createElement("b", null, s.scene + 1, " ", T.ui.of, " ", T.ui.steps.length) : /* @__PURE__ */ React.createElement("b", null, T.finish.step)), canGo && /* @__PURE__ */ React.createElement("button", { className: "tool icon forward", "aria-label": T.ui.forward, title: T.ui.forward, onClick: go(s.scene + 1) }, /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M4 12h15.5M13 5l7 7-7 7" }))), /* @__PURE__ */ React.createElement("div", { className: "tools" }, asking ? /* @__PURE__ */ React.createElement("span", { className: "confirm" }, T.ui.restartAsk, /* @__PURE__ */ React.createElement("button", { className: "tool", autoFocus: true, onClick: restart }, T.ui.yes), /* @__PURE__ */ React.createElement("button", { className: "tool", onClick: () => setAsking(false) }, T.ui.no)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "tool icon", "aria-label": sound ? T.ui.soundOn : T.ui.soundOff, title: sound ? T.ui.soundOn : T.ui.soundOff, onClick: () => {
       snd.set(!sound);
       setSound(!sound);
     } }, /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { className: "solid", d: "M3.5 9.5v5H7l5 4v-13l-5 4z" }), sound ? /* @__PURE__ */ React.createElement("path", { d: "M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4" }) : /* @__PURE__ */ React.createElement("path", { d: "M16 9.5l5 5M21 9.5l-5 5" }))), /* @__PURE__ */ React.createElement("button", { className: "tool icon", "aria-label": T.ui.restart, title: T.ui.restart, onClick: () => setAsking(true) }, /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M5.2 8.5A8 8 0 1 1 4 13M4.6 3.8v5h5" })))))));
